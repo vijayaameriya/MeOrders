@@ -645,10 +645,16 @@
                     </div>
                 </div>
 
-                <div style="background:rgba(37, 99, 235, 0.05); padding:15px; border-radius:8px; text-align:center; margin-bottom:20px; border:1px dashed var(--primary-color);">
+                <!-- <div style="background:rgba(37, 99, 235, 0.05); padding:15px; border-radius:8px; text-align:center; margin-bottom:20px; border:1px dashed var(--primary-color);">
                     <div style="font-size:0.75rem; color:var(--primary-color); font-weight:600; text-transform:uppercase;">Total Timeframe</div>
                     <div style="font-size:1.4rem; font-weight:700; color:var(--primary-color);" id="detailDays">-</div>
                     <div style="font-size:0.7rem; opacity:0.7;">(Due Date - Order Date)</div>
+                </div> -->
+
+                <div style="background:rgba(37, 99, 235, 0.05); padding:15px; border-radius:8px; text-align:center; margin-bottom:20px; border:1px dashed var(--border-color);">
+                    <div style="font-size:0.75rem; color:var(--text-medium); font-weight:600; text-transform:uppercase;">Time Status</div>
+                    <div style="font-size:1.4rem; font-weight:700; color:var(--primary-color);" id="detailDays">-</div>
+                    <div style="font-size:0.7rem; opacity:0.7;">(Due Date vs Today)</div>
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; padding-top:15px; border-top:1px solid var(--border-color);">
@@ -1557,9 +1563,33 @@
                 document.getElementById('detailOrderDate').innerText = formatDateDisplay(o.dates.order);
                 document.getElementById('detailDueDate').innerText = formatDateDisplay(o.dates.dispatch);
 
-                // 3. Calculate Days (Due - Order)
-                const days = getDaysDiff(o.dates.order, o.dates.dispatch);
-                document.getElementById('detailDays').innerText = days + " Days";
+                // 3. Calculate Remaining Days (Due Date - Today)
+                const daysEl = document.getElementById('detailDays');
+                
+                if (o.dates.dispatch) {
+                    const today = new Date();
+                    today.setHours(0,0,0,0); // Reset time to start of day
+                    
+                    const due = new Date(o.dates.dispatch);
+                    // Calculate difference in milliseconds
+                    const diffTime = due - today; 
+                    // Convert to days (Math.ceil to round up partial days)
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                    if (diffDays > 0) {
+                        daysEl.innerText = diffDays + " Days Remaining";
+                        daysEl.style.color = "var(--primary-color)";
+                    } else if (diffDays === 0) {
+                        daysEl.innerText = "Due Today";
+                        daysEl.style.color = "#f59e0b"; // Warning Orange
+                    } else {
+                        daysEl.innerText = Math.abs(diffDays) + " Days Overdue";
+                        daysEl.style.color = "#ef4444"; // Error Red
+                    }
+                } else {
+                    daysEl.innerText = "No Due Date";
+                    daysEl.style.color = "var(--text-medium)";
+                }
 
                 // 4. Set Price
                 document.getElementById('detailPrice').innerText = "₹ " + (o.totalPrice || "0.00");
